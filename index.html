@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenexarion</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #170022, #090011);
+      color: white;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 14px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #2a0440, #1b022c);
+      border-radius: 28px;
+      padding: 24px 18px 28px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.35);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      text-align: center;
+      color: #ffd400;
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .sub {
+      text-align: center;
+      font-size: 18px;
+      margin-bottom: 22px;
+      color: #f2f2f2;
+    }
+
+    textarea, input[type="file"] {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: none;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 22px;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: #ffd400;
+      color: #111;
+    }
+
+    .btn-purple {
+      background: #7b2cff;
+      color: white;
+    }
+
+    .btn-green {
+      background: #1db954;
+      color: white;
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 18px;
+      min-height: 24px;
+    }
+
+    .gratis {
+      text-align: center;
+      margin-top: 16px;
+      color: #f1f1f1;
+      font-size: 16px;
+    }
+
+    .preview-box {
+      display: none;
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .preview-box img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 3px solid #ffd400;
+    }
+
+    .small {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+
+    #shareBtn {
+      display: none;
+    }
+
+    #downloadBtn {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>🌙 Zenexarion</h1>
+    <div class="sub">Digite seu sonho, envie sua foto e gere seu vídeo</div>
+
+    <textarea id="sonho" placeholder="Escreva seu sonho aqui..."></textarea>
+
+    <input type="file" id="foto" accept="image/*">
+
+    <button class="btn btn-gold" onclick="gerarVideo()">🎬 Gerar Vídeo</button>
+
+    <button class="btn btn-purple" id="shareBtn" onclick="compartilharConteudo()">📲 Compartilhar vídeo + link</button>
+
+    <button class="btn btn-green" id="downloadBtn" onclick="baixarPreview()">⬇️ Baixar capa do vídeo</button>
+
+    <div class="status" id="status"></div>
+    <div class="gratis">Você tem 1 vídeo grátis disponível.</div>
+
+    <div class="preview-box" id="previewBox">
+      <img id="previewImage" alt="Prévia do vídeo">
+      <div class="small">Prévia criada para compartilhar. Depois nós colocamos IA real.</div>
+    </div>
+  </div>
+
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <script>
+    let imagemGeradaDataUrl = "";
+    const linkDoApp = "https://delmirenegomesdasilva27-maker.github.io/Zenexarion/";
+
+    function gerarVideo() {
+      const sonho = document.getElementById("sonho").value.trim();
+      const fotoInput = document.getElementById("foto");
+      const status = document.getElementById("status");
+      const shareBtn = document.getElementById("shareBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const previewBox = document.getElementById("previewBox");
+      const previewImage = document.getElementById("previewImage");
+
+      if (!sonho) {
+        alert("Digite o sonho primeiro.");
+        return;
+      }
+
+      if (!fotoInput.files || !fotoInput.files[0]) {
+        alert("Escolha uma foto primeiro.");
+        return;
+      }
+
+      status.innerText = "Gerando seu vídeo...";
+      shareBtn.style.display = "none";
+      downloadBtn.style.display = "none";
+      previewBox.style.display = "none";
+
+      const arquivo = fotoInput.files[0];
+      const leitor = new FileReader();
+
+      leitor.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          setTimeout(() => {
+            const canvas = document.getElementById("canvas");
+            const ctx = canvas.getContext("2d");
+
+            canvas.width = 1080;
+            canvas.height = 1350;
+
+            ctx.fillStyle = "#1b022c";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.drawImage(img, 90, 120, 900, 700);
+
+            ctx.fillStyle = "rgba(0,0,0,0.45)";
+            ctx.fillRect(90, 120, 900, 700);
+
+            ctx.fillStyle = "#ffd400";
+            ctx.font = "bold 64px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("Zenexarion", canvas.width / 2, 70);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 40px Arial";
+            ctx.fillText("Sonho transformado em vídeo", canvas.width / 2, 900);
+
+            ctx.fillStyle = "#f3f3f3";
+            ctx.font = "34px Arial";
+
+            const linhas = quebrarTexto(ctx, sonho, 820);
+            let y = 980;
+            for (let i = 0; i < linhas.length && i < 6; i++) {
+              ctx.fillText(linhas[i], canvas.width / 2, y);
+              y += 48;
+            }
+
+            ctx.fillStyle = "#ffd400";
+            ctx.fillRect(250, 1180, 580, 90);
+
+            ctx.fillStyle = "#111";
+            ctx.font = "bold 36px Arial";
+            ctx.fillText("Faça o seu no app", canvas.width / 2, 1238);
+
+            imagemGeradaDataUrl = canvas.toDataURL("image/png");
+            previewImage.src = imagemGeradaDataUrl;
+
+            previewBox.style.display = "block";
+            shareBtn.style.display = "block";
+            downloadBtn.style.display = "block";
+            status.innerText = "Vídeo gerado com sucesso!";
+          }, 2500);
+        };
+
+        img.src = e.target.result;
+      };
+
+      leitor.readAsDataURL(arquivo);
+    }
+
+    function quebrarTexto(ctx, texto, maxWidth) {
+      const palavras = texto.split(" ");
+      const linhas = [];
+      let linhaAtual = "";
+
+      for (let n = 0; n < palavras.length; n++) {
+        const testeLinha = linhaAtual + palavras[n] + " ";
+        const largura = ctx.measureText(testeLinha).width;
+        if (largura > maxWidth && n > 0) {
+          linhas.push(linhaAtual.trim());
+          linhaAtual = palavras[n] + " ";
+        } else {
+          linhaAtual = testeLinha;
+        }
+      }
+
+      linhas.push(linhaAtual.trim());
+      return linhas;
+    }
+
+    async function compartilharConteudo() {
+      const sonho = document.getElementById("sonho").value.trim();
+
+      if (!imagemGeradaDataUrl) {
+        alert("Gere o vídeo primeiro.");
+        return;
+      }
+
+      const textoCompartilhar =
+        "Olha o vídeo do meu sonho feito no Zenexarion! ✨\n\n" +
+        "Meu sonho: " + sonho + "\n\n" +
+        "Faça o seu também: " + linkDoApp;
+
+      try {
+        const response = await fetch(imagemGeradaDataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], "zenexarion-sonho.png", { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Zenexarion",
+            text: textoCompartilhar,
+            files: [file]
+          });
+        } else if (navigator.share) {
+          await navigator.share({
+            title: "Zenexarion",
+            text: textoCompartilhar,
+            url: linkDoApp
+          });
+        } else {
+          copiarTexto(textoCompartilhar);
+          alert("Seu celular não permite compartilhamento direto aqui. O texto com o link foi copiado.");
+        }
+      } catch (erro) {
+        copiarTexto(textoCompartilhar);
+        alert("Não deu para compartilhar direto. O texto com o link foi copiado.");
+      }
+    }
+
+    function copiarTexto(texto) {
+      const area = document.createElement("textarea");
+      area.value = texto;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      document.body.removeChild(area);
+    }
+
+    function baixarPreview() {
+      if (!imagemGeradaDataUrl) {
+        alert("Gere o vídeo primeiro.");
+        return;
+      }
+
+      const a = document.createElement("a");
+      a.href = imagemGeradaDataUrl;
+      a.download = "zenexarion-sonho.png";
+      a.click();
+    }
+  </script>
+
+</body>
+</html>
